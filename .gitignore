@@ -1,0 +1,29 @@
+# Node modules
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# SQLite DB files
+*.sqlite
+*.sqlite3
+data.sqlite
+*-wal
+*-shm
+
+# Logs
+yarn-error.log
+npm-debug.log*
+
+# Editor directories
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Misc
+.cache/
+coverage/
