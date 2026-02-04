@@ -12,7 +12,7 @@ Setup
 1. Install dependencies:
 
 ```bash
-npm install
+yarn install
 ```
 
 2. Create `.env` from `.env.example` and fill values.
@@ -20,7 +20,7 @@ npm install
 3. Run the bot (development):
 
 ```bash
-node src/index.js
+yarn start
 ```
 
 Usage
@@ -31,7 +31,7 @@ Privileged intents
 
 - This scaffold requests only the minimal `Guilds` intent by default. To opt in to message content, set `USE_MESSAGE_CONTENT=true` in your `.env` and enable the "Message Content Intent" for your bot in the Discord Developer Portal, then restart the bot. Note that global permission/provisioning changes in Discord can take a few minutes to apply.
 
-Next steps
+Next steps (TBD)
 - Add moderation checks
 - Add streaming responses for long outputs
 - Add configuration for model selection and system prompts
