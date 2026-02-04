@@ -1,8 +1,10 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { readFile } from 'node:fs/promises';
 import { getRecentMessages, addMessage } from '../db/sqlite.js';
 import { chat } from '../llm/openaiAdapter.js';
 
 const MAX_INPUT_CHARS = parseInt(process.env.OPENAI_MAX_INPUT_CHARS || '20000', 10);
+let cachedPrefix = null;
 
 function truncate(s, n = 800) {
   if (!s) return s;
@@ -65,6 +67,18 @@ export default {
 
     await interaction.deferReply();
 
+    if (cachedPrefix === null) {
+      try {
+        cachedPrefix = await readFile('data/prefix.txt', 'utf8');
+      } catch (err) {
+        const shortMsg = shortSingleLine(err?.message || String(err), 300);
+        console.warn(`[ask] Unable to read data/prefix.txt: ${shortMsg}`);
+        cachedPrefix = '';
+      }
+    }
+
+    const promptWithPrefix = cachedPrefix ? `${cachedPrefix}\n\n${prompt}` : prompt;
+
     // build conversation: system prompt + recent messages
     const recent = getRecentMessages(interaction.user.id, 8);
     const systemMsg = { role: 'system', content: 'You are a helpful assistant in Discord.' };
@@ -72,7 +86,7 @@ export default {
     const { messages, totalChars, promptUsed } = trimMessagesToLimit(
       systemMsg,
       history,
-      prompt,
+      promptWithPrefix,
       MAX_INPUT_CHARS
     );
 
@@ -82,7 +96,7 @@ export default {
       const assistant = await chat(messages);
 
       // persist user and assistant messages
-      addMessage(interaction.user.id, 'user', promptUsed);
+      addMessage(interaction.user.id, 'user', prompt);
       addMessage(interaction.user.id, 'assistant', assistant);
 
       console.log(`[ask] Responding to ${who} (assistant_length=${assistant?.length ?? 0})`);
